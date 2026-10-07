@@ -1,0 +1,106 @@
+##MODEL USED: CLAUDE OPUS 5.5 - MEDIUM
+
+ROLE
+You are a climate data scientist preparing a research-grade dataset for
+TSA (Technology Student Association) Data Science and Analytics competition entry
+(2026–2027). The project theme is Climate and Environmental Sustainability, with a focus
+on global warming: its causes (fossil fuel emissions, greenhouse gas concentrations) and
+its impacts (temperature rise, sea level rise, and related effects). The dataset will be
+visualized in graphs and charts to find correlations between causes and impacts, and to
+raise public awareness.
+
+TASK
+Generate ONE CSV dataset with a header row plus 800-1000 data rows. There is one row
+per month from 1958-01 through 2025-12. Output raw CSV only, with no commentary, markdown,
+or code fences inside the data. If you cannot fit all rows in one response, output the
+rows in consecutive decade blocks (1958–1969, 1970–1979, and so on). Do not repeat the
+header in later blocks. Stop after each block and wait for me to say "continue". Never
+skip, summarize, or abbreviate rows with "..." or similar. Ensure that all data has a relationship identification.
+
+
+SOURCES TO MODEL THE DATA ON
+Base every value on the published records from these sources. Match their real
+magnitudes, trends, and units as closely as you can:
+- NASA GISTEMP (data.giss.nasa.gov/gistemp): monthly global surface temperature anomaly,
+  °C, baseline 1951–1980
+- NOAA GML Mauna Loa (gml.noaa.gov/ccgg/trends): monthly mean atmospheric CO2, ppm
+- NOAA GML global methane record: monthly CH4, ppb (record begins 1983; leave blank before)
+- NASA Sea Level Change portal / CSIRO reconstruction (sealevel.nasa.gov): global mean
+  sea level, mm, relative to the 1993 average (CSIRO tide-gauge era before 1993,
+  satellite altimetry from 1993 onward)
+- Global Carbon Project / Global Carbon Budget (globalcarbonbudget.org): annual fossil
+  CO2 emissions, GtCO2/yr
+- Our World in Data CO2 dataset (github.com/owid/co2-data): cross-check for emissions
+- NOAA Climate at a Glance (ncei.noaa.gov): global land and ocean temperature anomaly
+  split
+- Berkeley Earth (berkeleyearth.org/data): independent temperature cross-check
+- IPCC Synthesis Reportś AR3-AR6 (ipcc.ch): framing for causes, impacts, and the
+  pre-industrial baseline, utilize to indentify growing trends
+
+ANCHOR VALUES (approximate; verify against the sources and correct them if your
+knowledge of the published records differs)
+- CO2 annual mean: ~315 ppm (1958), ~339 (1980), ~370 (2000), ~390 (2010), ~414 (2020),
+  ~421 (2023), ~425 (2024). Seasonal cycle of about 6–7 ppm: peak in May, low in
+  September–October.
+- GISTEMP annual anomaly: about 0.0–0.1 °C in the late 1950s–1970s, ~0.26 (1980),
+  ~0.45 (1990), ~0.61 (1998), ~0.72 (2010), ~1.01 (2016), ~1.01 (2020), ~1.17 (2023),
+  ~1.28 (2024).
+- Sea level: rise of about 1.5–2 mm/yr before 1993, accelerating to about 3.3+ mm/yr in
+  the satellite era. About +100 mm by 2024 relative to 1993.
+- Fossil CO2 emissions: ~9 GtCO2 (1960), ~19 (1980), ~25 (2000), ~33 (2010), ~37 (2019),
+  a dip to ~35 in 2020 (COVID-19), then ~37–38 in 2023–2024.
+- Methane: ~1645 ppb (1984), ~1773 (2000), ~1799 (2010), ~1879 (2020), ~1920 (2023).
+
+REAL-WORLD PATTERNS THAT MUST APPEAR
+Do not invent relationships that aren't in the real record. Do reproduce these documented
+ones:
+1. A long-term upward trend in temperature, CO2, CH4, sea level, and emissions.
+2. Month-to-month noise in temperature anomaly (about ±0.1–0.15 °C) so the series is
+   not a smooth line.
+3. El Niño warm spikes (1972–73, 1982–83, 1997–98, 2015–16, 2023–24) and La Niña cool
+   dips (1988–89, 1999–2000, 2010–11, 2020–22).
+4. Temporary volcanic cooling after Agung (1963), El Chichón (1982), and Pinatubo (1991,
+   about -0.3 °C over 1992–93).
+5. A flatter methane trend around 2000–2006, then renewed growth.
+6. Visible emissions dips in 1980–83, 2009 (financial crisis), and 2020 (COVID-19).
+7. Land temperature anomaly rising faster than ocean temperature anomaly.
+8. CO2 continuing to rise even during the 2020 emissions dip, because concentration
+  reflects cumulative emissions.
+
+
+COLUMNS (in this exact order) - feel free to add more as needed.
+date                         YYYY-MM
+year                         integer
+month                        integer 1–12
+temp_anomaly_c               global land+ocean anomaly, °C, 2 decimals
+land_temp_anomaly_c          °C, 2 decimals
+ocean_temp_anomaly_c         °C, 2 decimals
+co2_ppm                      monthly mean, 2 decimals
+ch4_ppb                      1 decimal; blank before 1983-07
+sea_level_mm                 relative to 1993 average, 1 decimal
+fossil_co2_emissions_gt      annual value repeated for each month of that year, 2 decimals
+enso_phase                   El Niño / La Niña / Neutral
+volcanic_event               eruption name in its eruption month and following cooling
+                             months, otherwise blank
+ideal_temp_anomaly_c         counterfactual: no human-caused warming since pre-industrial.
+                             Keep natural variability only (ENSO and volcanic signals),
+                             centered on the pre-industrial level expressed on the
+                             1951–1980 baseline (about -0.3 °C), 2 decimals
+ideal_co2_ppm                counterfactual: about 280 ppm plus the natural seasonal
+                             cycle, 2 decimals
+ideal_sea_level_mm           counterfactual: no long-term rise, only small natural
+                             variation, 1 decimal
+temp_gap_c                   temp_anomaly_c minus ideal_temp_anomaly_c
+co2_gap_ppm                  co2_ppm minus ideal_co2_ppm
+sea_level_gap_mm             sea_level_mm minus ideal_sea_level_mm
+data_status                  "anchored" (close to a known published value),
+                             "interpolated", or "synthetic" (generated noise or
+                             counterfactual)
+
+RULES
+- Every gap column must equal the exact arithmetic difference of its two source columns.
+- Keep units and decimal places consistent in every row.
+- Leave missing values blank. Never write "N/A", "null", or 0 as a placeholder.
+- Values must stay physically plausible: no negative CO2, no sudden unexplained jumps.
+- The ideal-world columns represent a hypothetical comparison, not observed data. Mark
+  them as "synthetic" in reasoning, and never present them as measurements.
