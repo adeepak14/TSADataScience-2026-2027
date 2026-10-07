@@ -13,7 +13,7 @@ Research sources for the TSA 2026-2027 Data Science project. URLs are blank unti
 These are the sources behind the columns in `data/global_warming_sample.csv`.
 
 | Site | Purpose | URL |
-| --- | --- | --- | --- |
+| --- | --- | --- |
 | NASA GISTEMP | Global surface temperature anomaly data | data.giss.nasa.gov/gistemp |
 | NOAA Mauna Loa CO₂ trends | Annual mean atmospheric CO₂ readings | https://gml.noaa.gov/ccgg/trends/ |
 | NASA / CSIRO sea level | Satellite altimetry and historical global sea level | https://sealevel.nasa.gov/ |
