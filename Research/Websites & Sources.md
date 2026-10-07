@@ -12,12 +12,12 @@ Research sources for the TSA 2026-2027 Data Science project. Add new sources as 
 
 These are the sources behind the columns in `data/global_warming_sample.csv`.
 
-| Site | Purpose | Dataset column | URL |
-| --- | --- | --- | --- |
-| NASA GISTEMP | Global surface temperature anomaly data, updated monthly | `temp_anomaly_c` | https://data.giss.nasa.gov/gistemp/ |
-| NOAA Mauna Loa CO₂ trends | Annual mean atmospheric CO₂ readings, record back to 1958 | `co2_ppm` | https://gml.noaa.gov/ccgg/trends/ |
-| NASA / CSIRO sea level | Satellite altimetry and historical global sea level | `sea_level_change_mm` | https://sealevel.nasa.gov/ |
-| Global Carbon Project | Yearly fossil CO₂ emissions data (Global Carbon Budget) | `fossil_co2_emissions_gt` | https://globalcarbonbudget.org/datahub/ |
+| Site | Purpose | URL |
+| --- | --- | --- |
+| NASA GISTEMP | Global surface temperature anomaly data, updated monthly | https://data.giss.nasa.gov/gistemp/ |
+| NOAA Mauna Loa CO₂ trends | Annual mean atmospheric CO₂ readings, record back to 1958 | https://gml.noaa.gov/ccgg/trends/ |
+| NASA / CSIRO sea level | Satellite altimetry and historical global sea level | https://sealevel.nasa.gov/ |
+| Global Carbon Project | Yearly fossil CO₂ emissions data (Global Carbon Budget) | https://globalcarbonbudget.org/datahub/ |
 | Site | Purpose | URL |
 | --- | --- | --- |
 | NASA GISTEMP | Global surface temperature anomaly data | data.giss.nasa.gov/gistemp |
