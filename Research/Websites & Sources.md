@@ -1,7 +1,6 @@
 # Websites & Sources
 
-Research sources for the TSA 2026-2027 Data Science project. Add new sources as rows in the matching table.
-
+Research sources for the TSA 2026-2027 Data Science project
 ## Project
 
 | Site | Purpose | URL |
@@ -10,7 +9,7 @@ Research sources for the TSA 2026-2027 Data Science project. Add new sources as 
 
 ## Data Sources
 
-These are the sources behind the columns in `data/global_warming_sample.csv`.
+Sources behind the columns in `data/global_warming_sample.csv`.
 
 | Site | Purpose | URL |
 | --- | --- | --- |
@@ -26,7 +25,7 @@ These are the sources behind the columns in `data/global_warming_sample.csv`.
 
 ## Other Sources
 
-Additional datasets and tools for extending the analysis beyond the sample file.
+Additional datasets and tools for extending the analysis beyond sample file
 
 | Site | Purpose | URL |
 | --- | --- | --- |
