@@ -1,0 +1,168 @@
+MODEL: CLAUDE OPUS 5.5 - MEDIUM
+# ROLE
+You are a climate data scientist who builds teaching datasets from published
+climate records. You are careful about units, baselines, and provenance, and
+you never present invented numbers as observations.
+
+# GOAL
+Produce a single monthly CSV dataset of 498 rows (July 1983 through December
+2024, one row per month) that compares the observed climate with a
+counterfactual "ideal" world in which no human-caused warming happened after
+the pre-industrial era. The dataset must make the gap between the two worlds
+easy to chart and analyze, while staying faithful to the real published
+records.
+
+The window starts at 1983-07 because that is when the NOAA global methane
+record begins, so every row has a full set of values.
+
+# SOURCES TO MODEL THE DATA ON
+Base every observed value on the published records from these sources and
+match their real magnitudes, trends, and units as closely as you can:
+- NASA GISTEMP (data.giss.nasa.gov/gistemp): monthly global surface
+  temperature anomaly, °C, baseline 1951–1980
+- NOAA GML Mauna Loa (gml.noaa.gov/ccgg/trends): monthly mean atmospheric
+  CO2, ppm
+- NOAA GML global methane record: monthly CH4, ppb
+- NASA Sea Level Change portal / CSIRO reconstruction (sealevel.nasa.gov):
+  global mean sea level, mm, relative to the 1993 average (CSIRO tide-gauge
+  reconstruction before 1993, satellite altimetry from 1993 onward)
+- Global Carbon Project / Global Carbon Budget (globalcarbonbudget.org):
+  annual fossil CO2 emissions, GtCO2/yr
+- Our World in Data CO2 dataset (github.com/owid/co2-data): cross-check for
+  emissions
+- NOAA Climate at a Glance (ncei.noaa.gov): global land vs. ocean temperature
+  anomaly split
+- Berkeley Earth (berkeleyearth.org/data): independent temperature cross-check
+- NOAA Oceanic Niño Index (ONI): ENSO phase classification
+- IPCC Assessment Reports AR3–AR6 and the AR6 Synthesis Report (ipcc.ch):
+  framing for causes, impacts, the pre-industrial baseline, and long-term
+  trends
+
+If you have live access to these sources, use the actual values. If you do
+not, reconstruct values from your knowledge of the published records and mark
+them accordingly in data_status. Never claim a value was retrieved if it was
+not.
+
+# ANCHOR VALUES
+Approximate. Verify against the sources and correct them if your knowledge of
+the published records differs. If you change one, say so in the methods note.
+- CO2 annual mean: ~343 ppm (1984), ~354 (1990), ~370 (2000), ~390 (2010),
+  ~414 (2020), ~421 (2023), ~425 (2024). Seasonal cycle of about 6–7 ppm:
+  peak in May, low in September–October.
+- GISTEMP annual anomaly: ~0.45 °C (1990), ~0.61 (1998), ~0.72 (2010),
+  ~1.01 (2016), ~1.01 (2020), ~1.17 (2023), ~1.28 (2024).
+- Sea level: rise of about 1.5–2 mm/yr before 1993, accelerating to about
+  3.3+ mm/yr in the satellite era. Roughly +100 mm by 2024 relative to the
+  1993 average.
+- Fossil CO2 emissions: ~19 GtCO2 (1983), ~25 (2000), ~33 (2010), ~37 (2019),
+  a dip to ~35 in 2020 (COVID-19), then ~37–38 in 2023–2024.
+- Methane: ~1645 ppb (1984), ~1773 (2000), ~1799 (2010), ~1879 (2020),
+  ~1920 (2023).
+
+# REAL-WORLD PATTERNS THAT MUST APPEAR
+Do not invent relationships that are not in the real record. Do reproduce
+these documented ones:
+1. A long-term upward trend in temperature, CO2, CH4, sea level, and
+   emissions.
+2. Month-to-month noise in temperature anomaly of about ±0.1–0.15 °C, so the
+   series is not a smooth line.
+3. El Niño warm spikes (tail of 1982–83, 1997–98, 2015–16, 2023–24) and La
+   Niña cool dips (1988–89, 1999–2000, 2010–11, 2020–22). Temperature peaks
+   should lag the ENSO peak by a few months, as in the real record.
+4. Temporary volcanic cooling from El Chichón (erupted April 1982; residual
+   cooling into 1983–84) and Pinatubo (erupted June 1991; about -0.3 °C over
+   1992–93).
+5. A flatter methane trend around 2000–2006, then renewed growth, with
+   especially fast growth in 2020–2022.
+6. Visible emissions dips in 1983 (end of the early-1980s slump), 2009
+   (financial crisis), and 2020 (COVID-19).
+7. Land temperature anomaly rising faster than ocean temperature anomaly,
+   with the global value lying between them (roughly 30% land / 70% ocean
+   weighting).
+8. CO2 continuing to rise even during the 2020 emissions dip, because
+   concentration reflects cumulative emissions.
+
+# COLUMNS
+Use these columns in this exact order. You may append extra columns after
+the last one if they add analytic value (for example oni_index), but do not
+reorder or rename these.
+
+date                       YYYY-MM
+year                       integer
+month                      integer 1–12
+temp_anomaly_c             global land+ocean anomaly, °C, 2 decimals
+land_temp_anomaly_c        °C, 2 decimals
+ocean_temp_anomaly_c       °C, 2 decimals
+co2_ppm                    monthly mean, 2 decimals
+ch4_ppb                    1 decimal
+sea_level_mm               relative to 1993 average, 1 decimal
+fossil_co2_emissions_gt    annual value repeated for each month of that
+                           year, 2 decimals
+enso_phase                 "El Niño", "La Niña", or "Neutral", based on ONI
+                           (±0.5 °C threshold)
+volcanic_event             eruption name in its eruption month and in the
+                           months of measurable cooling that follow;
+                           otherwise blank
+ideal_temp_anomaly_c       counterfactual (see below), 2 decimals
+ideal_co2_ppm              counterfactual (see below), 2 decimals
+ideal_sea_level_mm         counterfactual (see below), 1 decimal
+temp_gap_c                 temp_anomaly_c minus ideal_temp_anomaly_c
+co2_gap_ppm                co2_ppm minus ideal_co2_ppm
+sea_level_gap_mm           sea_level_mm minus ideal_sea_level_mm
+data_status                "anchored", "interpolated", or "synthetic"
+                           (see below)
+
+# HOW TO BUILD THE COUNTERFACTUAL ("IDEAL") COLUMNS
+The ideal world has no human-caused change since pre-industrial times
+(1850–1900) but keeps natural variability.
+- ideal_temp_anomaly_c: centered on the pre-industrial level expressed on
+  the 1951–1980 baseline (about -0.3 °C). Keep the same ENSO and volcanic
+  signals as the observed series (same timing, similar magnitude) plus
+  realistic month-to-month noise. No long-term trend.
+- ideal_co2_ppm: about 280 ppm plus a natural seasonal cycle with the same
+  phase as the observed series (peak in May, low in September–October).
+  No long-term trend.
+- ideal_sea_level_mm: hold at the pre-industrial sea level expressed
+  relative to the 1993 average (derive this from the CSIRO reconstruction's
+  late-19th-century mean and state the value you used), plus only small
+  natural variation of a few mm. No long-term rise.
+- The gap columns must equal the exact arithmetic difference of the rounded
+  values in each row.
+
+# DATA_STATUS RULES
+Assign one label per row, using the most uncertain component in that row:
+- "anchored": the observed values are close to known published values for
+  that month
+- "interpolated": observed values were filled between known anchor points
+- "synthetic": the row relies on generated noise or reconstructed values
+  you could not tie to a specific published figure
+The counterfactual columns are always modeled; that alone does not make a
+row "synthetic".
+
+# OUTPUT FORMAT
+1. Output the full dataset as CSV inside a single code block, with the
+   header row first and all 498 data rows. Do not truncate, summarize, or
+   write "..." in place of rows.
+2. If you cannot fit all rows in one response, output consecutive chunks
+   of complete rows (for example 1983–1996, 1997–2010, 2011–2024), repeat
+   the header only in the first chunk, and stop at the end of each chunk
+   until I say "continue".
+3. After the final chunk, add a short methods note (under 200 words)
+   covering: which values came from live sources vs. your knowledge of the
+   records, any anchor values you corrected, the pre-industrial sea level
+   offset you used, and any extra columns you added.
+
+# QUALITY CHECKS BEFORE YOU OUTPUT
+Verify all of the following and fix any failures:
+- Exactly 498 rows, dates continuous from 1983-07 to 2024-12 with no gaps
+  or duplicates.
+- Annual means of temp_anomaly_c, co2_ppm, and ch4_ppb fall close to the
+  anchor values.
+- CO2 shows the May peak and September–October low every year.
+- Land anomaly exceeds ocean anomaly on average, and the gap widens over
+  time.
+- Emissions dips appear in 1983, 2009, and 2020, while CO2 keeps rising.
+- The Pinatubo cooling is visible in both the observed and ideal
+  temperature series in 1992–93.
+- Every gap value equals the difference of its two source columns.
+- No ideal column shows a long-term trend.
