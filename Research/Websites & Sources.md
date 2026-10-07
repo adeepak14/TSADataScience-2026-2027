@@ -18,8 +18,6 @@ These are the sources behind the columns in `data/global_warming_sample.csv`.
 | NOAA Mauna Loa CO₂ trends | Annual mean atmospheric CO₂ readings, record back to 1958 | https://gml.noaa.gov/ccgg/trends/ |
 | NASA / CSIRO sea level | Satellite altimetry and historical global sea level | https://sealevel.nasa.gov/ |
 | Global Carbon Project | Yearly fossil CO₂ emissions data (Global Carbon Budget) | https://globalcarbonbudget.org/datahub/ |
-| Site | Purpose | URL |
-| --- | --- | --- |
 | NASA GISTEMP | Global surface temperature anomaly data | data.giss.nasa.gov/gistemp |
 | NOAA Mauna Loa CO₂ trends | Annual mean atmospheric CO₂ readings | https://gml.noaa.gov/ccgg/trends/ |
 | NASA / CSIRO sea level | Satellite altimetry and historical global sea level | https://sealevel.nasa.gov/ |
