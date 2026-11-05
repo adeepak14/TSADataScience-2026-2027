@@ -268,10 +268,11 @@ cols = ['date', 'year', 'month', 'temp_anomaly_c', 'land_temp_anomaly_c', 'ocean
         'co2_erf_wm2', 'aerosol_erf_wm2', 'oni_index', 'enso_phase', 'volcanic_event', 'stratospheric_aod',
         'solar_tsi_wm2', 'sea_level_mm', 'ocean_heat_content_zj', 'ocean_ph', 'arctic_sea_ice_extent_mkm2',
         'greenland_ice_mass_change_gt', 'antarctic_ice_mass_change_gt', 'glacier_cum_mass_balance_mwe',
-        'us_billion_dollar_disasters', 'ideal_temp_anomaly_c', 'ideal_co2_ppm', 'ideal_ch4_ppb', 'ideal_n2o_ppb',
-        'ideal_sea_level_mm', 'temp_gap_c', 'co2_gap_ppm', 'ch4_gap_ppb', 'n2o_gap_ppb', 'sea_level_gap_mm',
+        'us_billion_dollar_disasters', 'temp_gap_c', 'co2_gap_ppm', 'ch4_gap_ppb', 'n2o_gap_ppb', 'sea_level_gap_mm',
         'cumulative_fossil_co2_gt', 'co2_yoy_change_ppm', 'ch4_yoy_change_ppb', 'temp_12mo_avg_c',
-        'sea_level_yoy_change_mm', 'data_status']
+        'sea_level_yoy_change_mm', 'data_status',
+        # ideal-world columns are kept together at the end
+        'ideal_temp_anomaly_c', 'ideal_co2_ppm', 'ideal_ch4_ppb', 'ideal_n2o_ppb', 'ideal_sea_level_mm']
 out = df[cols].copy()
 for col, n in dp.items():
     out[col] = out[col].map(lambda x, n=n: '' if pd.isna(x) else (f'{x:.{n}f}' if n else f'{int(round(x))}'))
