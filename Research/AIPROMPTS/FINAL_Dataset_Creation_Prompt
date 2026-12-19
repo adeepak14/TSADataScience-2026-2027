@@ -1,0 +1,255 @@
+## MODEL: CLAUDE OPUS (latest), MEDIUM OR HIGHER EFFORT
+
+# ROLE
+You are a climate data scientist preparing a research-grade dataset for a
+Technology Student Association (TSA) Data Science and Analytics competition
+entry (2026–2027). The theme is Climate and Environmental Sustainability,
+focused on global warming. You are careful about units, baselines and
+provenance, and you never present modeled numbers as observations.
+
+# FOCUS
+The dataset must let a reader identify and chart:
+1. CAUSES: greenhouse gas emissions by source, concentrations (CO2, CH4,
+   N2O), radiative forcing, and the human activity behind them (energy use,
+   population, land use).
+2. IMPACTS: temperature (global, land, ocean), sea level, ocean heat, ocean
+   acidification, sea ice, ice sheets, glaciers, extreme-event costs.
+3. GROWTH: how fast causes and impacts are accelerating.
+4. NATURAL DRIVERS: ENSO, volcanic eruptions, solar variability, kept
+   separate so they are not mistaken for human-caused trends.
+5. The GAP between the observed world and a counterfactual ("ideal") world
+   with no human-caused change since pre-industrial times (1850–1900).
+6. LOCATION: which countries have emitted the most CO2, for a world map.
+It will be used for graphs, correlation and multiple regression between
+causes and impacts, and to raise public awareness. Correlation does not
+prove causation, so the IPCC basis for treating each cause as a cause
+should be kept in mind.
+
+# TASK
+Produce ONE monthly dataset: a header row plus exactly 1,000 data rows, one
+per month from 1942-09 through 2025-12, no gaps or duplicates (4 rows for
+1942, 12 per later year). Then produce the companion files listed under
+DELIVERABLES.
+
+# SOURCES (use exactly these)
+Live data, fetched from GitHub/S3 mirrors where NOAA/NASA servers are
+unreachable:
+- NASA GISTEMP v4 global temperature (github.com/datasets/global-temp),
+  °C vs 1951–1980
+- Berkeley Earth Land and Land+Ocean (berkeley-earth-temperature.s3.
+  us-west-1.amazonaws.com), substitute for NOAA Climate at a Glance
+- NOAA GML Mauna Loa monthly CO2 (github.com/datasets/co2-ppm), from 1958-03
+- Law Dome ice-core/firn CO2, CH4, N2O and NOAA/AGAGE global CH4, N2O via
+  IPCC AR6 / Indicators of Global Climate Change (IGCC) 2024–2025
+  (github.com/ClimateIndicator/forcing-timeseries)
+- Global Carbon Budget 2025: fossil, coal, oil, gas, land-use CO2
+  (github.com/owid/co2-data)
+- UN World Population Prospects 2024 (github.com/owid/co2-data)
+- Energy Institute Statistical Review primary energy from 1965
+  (github.com/owid/energy-data); Smil (2017) before 1965
+  (github.com/owid/owid-datasets)
+- IPCC AR6 WG1 Ch7 effective radiative forcing, IGCC 2024 update
+  (ClimateIndicator/forcing-timeseries)
+- Monthly stratospheric aerosol optical depth, CMIP6 pre-1979 and
+  satellite-based after (ClimateIndicator/forcing-timeseries)
+- Total solar irradiance, CMIP6/CMIP7 reconstruction spliced to satellite
+  composite (ClimateIndicator/forcing-timeseries)
+- CSIRO tide-gauge sea level reconstruction, Church & White 2011, AR6 Ch9
+  file (github.com/ClimateIndicator/data)
+- Satellite altimetry sea level ensemble from 1993 (ClimateIndicator/data)
+- Ocean heat content 0–2000 m, Earth energy inventory, von Schuckmann et
+  al. (ClimateIndicator/data), change since 1971
+- WGMS reference glacier mass balance via EPA Climate Indicators
+  (github.com/datasets/glacier-mass-balance)
+From knowledge of the published records (label as such):
+- NOAA CPC Oceanic Niño Index (ERSSTv5), from 1950-01
+- NSIDC Sea Ice Index v3 March and September extents
+- NASA GRACE/GRACE-FO Greenland and Antarctic annual mass-change rates
+- Hawaii Ocean Time-series surface pH anchors (Dore et al. 2009)
+- NOAA NCEI U.S. Billion-Dollar Disasters, CPI-adjusted (product retired
+  2025)
+- Global Carbon Budget 2025 projection (+1.1%) for 2025 emissions
+- UN WPP 2024 estimate for 2025 population (8.232 billion)
+Location columns only (approved by Preethi 2026-11-27):
+- Our World in Data co2-data country rows (GCB 2025)
+- Copernicus ERA5 annual country temperature anomalies via OWID
+  (ourworldindata.org, annual-temperature-anomalies)
+Framing: IPCC FAR 1990, SAR 1995, TAR 2001, AR4 SYR 2007,
+AR5 SYR 2014, AR6 WG1 2021 and AR6 SYR 2023.
+
+SOURCE RULE: use ONLY the sources above. If they are not enough for
+something, stop and list candidate sources for approval before using any
+new one. Never invent a dataset, source name or URL.
+
+# HOW EACH OBSERVED SERIES IS BUILT
+- Land temp: Berkeley Earth land TAVG, already on 1951–1980 base.
+- Ocean temp: derived = (Berkeley land+ocean − 0.29 × land) / 0.71.
+- CO2: Mauna Loa from 1958-03. Before that, the Law Dome-based AR6/IGCC
+  annual record offset by −0.37 ppm, with the Mauna Loa 1959–68 seasonal
+  cycle added. No splice jump.
+- CH4: IGCC/AR6 annual global (Law Dome firn/ice before 1983-07)
+  interpolated to months, plus the NOAA global seasonal cycle.
+- N2O: IGCC/AR6 annual global (Law Dome before ~1978) interpolated.
+- Fossil, coal, oil, gas, land-use CO2: GCB 2025 annual, repeated in each
+  month. Fossil total includes cement, flaring and other industry, so
+  2023–2025 are ~38–39 Gt. 2025 fossil = 2024 × 1.011. Fuel split,
+  land-use, energy and ERF are N/A for 2025.
+- Primary energy: Energy Institute from 1965; Smil × 1.004 before,
+  log-interpolated between 1940/1950/1960/1965.
+- volcanic_event: Agung (from 1963-03), El Chichón (from 1982-04),
+  Pinatubo (from 1991-06), named from the eruption month through the
+  months of elevated AOD and cooling; N/A otherwise.
+- Sea level: CSIRO to 1992, altimetry from 1993, both set to 0 in 1993;
+  annual values linearly interpolated to months. 2025 rises only ~1 mm, as
+  the altimetry ensemble shows.
+- Ocean heat: IGCC 0–700 m + 700–2000 m, ZJ vs 1971, from 1970-07,
+  interpolated to months.
+- Ocean pH: linear trend between 8.111 (1988) and 8.047 (2025), from
+  1988-10; no monthly variability.
+- Arctic sea ice: March and September extents from NSIDC; other months
+  filled with the 1981–2010 seasonal shape; from 1978-11.
+- Greenland/Antarctic: GRACE annual rates accumulated monthly from
+  2002-04 (0 at 2002-04); N/A in the 2017-07 to 2018-05 mission gap.
+- Glaciers: WGMS cumulative, 0 in 1956, from 1956-01; N/A after 2023.
+- Disasters: annual counts 1980–2024; N/A before 1980 and in 2025.
+
+# ANCHOR VALUES (guides; the chosen source wins within its uncertainty)
+CO2 ~311 (1940s) / 315 (1958) / 339 (1980) / 370 (2000) / 390 (2010) /
+414 (2020) / 425 (2024) / 427–428 (2025) ppm, May peak, Sep–Oct low.
+CH4 ~1150 (1940s) / 1570 (1980) / 1773 (2000) / 1879 (2020) / 1930 (2024).
+N2O ~289 (1940s) / 301 (1980) / 316 (2000) / 333 (2020) / 337 (2024).
+GISTEMP ~0.0–0.1 (1940s–70s, wartime warm bias 1942–45) / 0.26 (1980) /
+0.45 (1990) / 0.61 (1998) / 0.72 (2010) / 1.01 (2016, 2020) / 1.17 (2023) /
+1.28 (2024), 2025 slightly lower. Sea level ~+100 mm by 2024 vs 1993.
+Fossil CO2 ~5 (1940s) / 9 (1960) / 19 (1980) / 25 (2000) / 33 (2010) /
+37 (2019) / 35 (2020) Gt. ERF 2019: total ~2.7, CO2 ~2.2, aerosol ~−1.1.
+Population 2.3 (1942) / 3.0 (1960) / 4.4 (1980) / 6.1 (2000) / 7.8
+(2020) / 8.1 (2024). Greenland ~250–280 and Antarctica ~130–150 Gt/yr
+loss. TSI ~1361 W/m², 11-year cycle ~1 W/m².
+
+# REAL-WORLD PATTERNS THAT MUST APPEAR
+1. Upward trends in temperature, gases, sea level, ocean heat, emissions,
+   forcing; declines in sea ice, ice mass, glaciers, pH.
+2. Month-to-month temperature noise ~±0.1–0.15 °C.
+3. El Niño spikes (1972–73, 1982–83, 1997–98, 2015–16, 2023–24) and La
+   Niña dips (1988–89, 1999–2000, 2010–11, 2020–22), temperature lagging
+   ENSO by a few months.
+4. Volcanic cooling after Agung, El Chichón and Pinatubo (~−0.3 °C in
+   1992–93), lined up with AOD spikes.
+5. Near-flat CO2 in the 1940s; methane plateau ~2000–2006, fastest growth
+   2020–22.
+6. Emissions dips 1980–83, 2009, 2020 while concentrations keep rising.
+7. Land anomaly rising faster than ocean.
+8. Warming continuing through the 2008–09 solar minimum.
+9. Flat 1950s–70s temperatures consistent with aerosol cooling.
+10. Arctic sea ice record low 2012; ocean heat records in recent years.
+
+# COLUMNS (exactly 55, in this order)
+-- Time
+date (YYYY-MM), year, month (1–12)
+-- Impacts: temperature (°C vs 1951–1980, 2 dp)
+temp_anomaly_c, land_temp_anomaly_c, ocean_temp_anomaly_c
+-- Causes: concentrations
+co2_ppm (2 dp), ch4_ppb (1 dp), n2o_ppb (1 dp)
+-- Causes: emissions and human activity (GtCO2/yr, 2 dp unless noted)
+fossil_co2_emissions_gt, coal_co2_emissions_gt, oil_co2_emissions_gt,
+gas_co2_emissions_gt, land_use_co2_emissions_gt,
+world_population_billion (2 dp), primary_energy_twh (0 dp)
+-- Causes: radiative forcing (W/m² vs 1750, 2 dp)
+total_anthropogenic_erf_wm2, co2_erf_wm2, aerosol_erf_wm2
+-- Natural drivers
+oni_index (1 dp), enso_phase ("El Niño" ONI ≥ +0.5, "La Niña" ONI ≤ −0.5,
+else "Neutral"), volcanic_event, stratospheric_aod (3 dp),
+solar_tsi_wm2 (2 dp)
+-- Impacts: ocean, ice, extremes
+sea_level_mm (vs 1993, 1 dp), ocean_heat_content_zj (vs 1971, 1 dp),
+ocean_ph (3 dp), arctic_sea_ice_extent_mkm2 (2 dp),
+greenland_ice_mass_change_gt (0 dp), antarctic_ice_mass_change_gt (0 dp),
+glacier_cum_mass_balance_mwe (2 dp), us_billion_dollar_disasters (integer)
+-- Gaps (observed minus ideal, from the rounded values in the same row)
+temp_gap_c (2 dp), co2_gap_ppm (2 dp), ch4_gap_ppb (1 dp),
+n2o_gap_ppb (1 dp), sea_level_gap_mm (1 dp)
+-- Growth metrics
+cumulative_fossil_co2_gt (running sum of fossil/12 from 1942-09, 2 dp),
+co2_yoy_change_ppm (vs 12 rows earlier, 2 dp, from 1943-09),
+ch4_yoy_change_ppb (1 dp, from 1943-09),
+temp_12mo_avg_c (trailing 12 rows, 2 dp, from 1943-08),
+sea_level_yoy_change_mm (1 dp, from 1943-09)
+-- Metadata
+data_status
+-- Counterfactual ("ideal") world: placed AFTER data_status
+ideal_temp_anomaly_c (2 dp), ideal_co2_ppm (2 dp), ideal_ch4_ppb (1 dp),
+ideal_n2o_ppb (1 dp), ideal_sea_level_mm (1 dp)
+-- Location: placed AFTER the ideal columns (year-independent)
+location, location_iso3, location_cumulative_co2_1942_2025_gt (3 dp),
+location_cumulative_share_of_global_pct (3 dp),
+location_co2_emissions_2025_mt (2 dp), location_co2_per_capita_2025_t
+(2 dp), location_temp_anomaly_2025_c (2 dp)
+
+# IDEAL COLUMNS (modeled, never observations; no long-term trend)
+- ideal_temp_anomaly_c: −0.30 °C (pre-industrial on the 1951–1980 base)
+  + fitted natural terms: 0.091 × ONI lagged 3 months, −1.60 × AOD anomaly,
+  plus a solar term, + residual noise taken from GISTEMP after removing a
+  4th-order trend.
+- ideal_co2_ppm: 280 + Mauna Loa 1959–68 seasonal cycle.
+- ideal_ch4_ppb: 720 + scaled seasonal cycle + random variation (sd 2).
+- ideal_n2o_ppb: 270 + random variation (sd 0.3).
+- ideal_sea_level_mm: −148.4 mm (CSIRO 1880–1900 mean vs 1993) + 3 mm ×
+  lagged ONI − 40 mm × AOD anomaly + small random variation.
+
+# LOCATION COLUMNS
+One country per row, NOT tied to the row's date. Include every place in
+OWID co2-data or ERA5 with any data (228 places), excluding OWID
+aggregates, sorted by cumulative CO2 1942–2025 descending (places with no
+CO2 last). Columns: country name, ISO3, cumulative fossil CO2 1942–2025 in
+Gt, share of world cumulative in %, 2025 CO2 in Mt, 2025 CO2 per capita in
+t, ERA5 2025 temperature anomaly re-baselined to that country's 1951–1980
+mean. Rows 229–1000 are N/A in these columns.
+
+# DATA_STATUS RULES
+One label per row from the OBSERVED columns, using the most uncertain one:
+"reconstructed" (ice-core CO2 before 1958-03, ice/firn CH4 before 1983-07,
+tide-gauge sea level before 1993) or "interpolated" (annual series spread
+across months). No row is "anchored", because annual series appear in
+every row. Ideal and location columns never affect the label.
+
+# RULES
+- Every gap, change, cumulative and average column equals the exact
+  arithmetic of its source columns as rounded in that row.
+- Consistent units and decimal places in every row.
+- Write every missing value as N/A (not blank, null or 0).
+- Physically plausible values, no splice jumps.
+- Never present ideal values as observations.
+- Do not push anything to GitHub unless told to "push".
+
+# DELIVERABLES (attach as files; keep chat text short; do not paste CSV
+blocks in chat)
+1. climate_dataset_1942_2025_with_location_data.xlsx (sheet "Data",
+   55 columns) and the same as .csv.
+2. climate_dataset_1942_2025.xlsx and .csv: the same without the 7
+   location columns (48 columns).
+3. climate_20_columns_biennial_january_1943_2025.xlsx: 42 rows (January of
+   1943, 1945, ... 2025) and these 20 columns: date, temp_anomaly_c,
+   land_temp_anomaly_c, co2_ppm, ch4_ppb, n2o_ppb, fossil_co2_emissions_gt,
+   land_use_co2_emissions_gt, world_population_billion,
+   total_anthropogenic_erf_wm2, aerosol_erf_wm2, oni_index,
+   stratospheric_aod, solar_tsi_wm2, sea_level_mm, ocean_heat_content_zj,
+   arctic_sea_ice_extent_mkm2, ocean_ph, temp_gap_c,
+   cumulative_fossil_co2_gt.
+4. methods_note.md (under 300 words): live vs from-knowledge sources,
+   substitutions, splices (CO2 −0.37 ppm at 1958-03; CH4 at 1983-07; N2O
+   ~1978; sea level 1993; energy ×1.004 at 1965), the −148.4 mm sea-level
+   offset, departures from anchors, and limitations.
+All CSVs are UTF-8 with BOM so Excel shows "Niño" correctly.
+
+# QUALITY CHECKS BEFORE DELIVERING
+- 1,000 continuous months, 55 columns in the order above.
+- Annual means close to anchors or the documented source.
+- CO2 May peak and Sep–Oct low every year.
+- Land anomaly above ocean on average, gap widening.
+- Coal + oil + gas + minor sources consistent with fossil total.
+- Emissions dips 1980–83, 2009, 2020 with concentrations still rising.
+- Volcanic cooling lines up with AOD spikes.
+- Every derived column matches its row arithmetic.
+- No ideal column has a long-term trend.
+- No blank cells: every gap is N/A.
